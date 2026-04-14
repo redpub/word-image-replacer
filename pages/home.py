@@ -160,10 +160,11 @@ def main():
         sig = hashlib.md5(docx_file.getvalue()).hexdigest()
         if st.session_state.get("docx_sig") != sig:
             for k in ["docx_sig", "docx_bytes", "matches", "review_page",
-                       "upload_images", "upload_warnings", "docx_images"]:
+                       "upload_images", "upload_warnings", "docx_images", "docx_filename"]:
                 st.session_state.pop(k, None)
             st.session_state["docx_sig"] = sig
             st.session_state["docx_bytes"] = docx_file.getvalue()
+            st.session_state["docx_filename"] = docx_file.name
 
     analyse_disabled = docx_file is None or not image_files
     if st.button("🚀 開始分析", type="primary", use_container_width=True,
@@ -316,10 +317,13 @@ def _render_review():
     if approved_count > 0:
         export_bytes = _build_export()
         if export_bytes is not None:
+            original_name = st.session_state.get("docx_filename", "replaced.docx")
+            name_without_ext = original_name.rsplit(".", 1)[0] if "." in original_name else original_name
+            download_name = f"{name_without_ext}_img_replaced.docx"
             st.download_button(
                 label="⬇️ 下載圖片替換後的文件",
                 data=export_bytes,
-                file_name="replaced.docx",
+                file_name=download_name,
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 type="primary",
                 use_container_width=True,
